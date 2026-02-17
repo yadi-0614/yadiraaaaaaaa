@@ -27,7 +27,7 @@
             <h2 class="mb-4 text-center">Nuestros Productos</h2>
             
             @if($products->count() > 0)
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                <div class="row row-cols-1 row-cols-md-3 row-cols-lg-5 g-4">
                     @foreach($products as $product)
                         <div class="col">
                             <div class="card h-100 product-card">
@@ -63,6 +63,11 @@
                             </div>
                         </div>
                     @endforeach
+                </div>
+                
+                {{-- Pagination Links --}}
+                <div class="d-flex justify-content-center mt-5">
+                    {{ $products->links('pagination::bootstrap-5') }}
                 </div>
             @else
                 <div class="alert alert-info text-center" role="alert">
@@ -126,11 +131,83 @@
         line-height: 1.5;
     }
     
+    /* Pagination Styles */
+    .pagination {
+        margin-bottom: 0;
+        gap: 0.5rem;
+    }
+    
+    .pagination .page-item {
+        margin: 0;
+    }
+    
+    .pagination .page-link {
+        color: #495057;
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        padding: 0.625rem 1rem;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        font-weight: 500;
+        min-width: 45px;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .pagination .page-link:hover {
+        color: #fff;
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(13,110,253,0.25);
+    }
+    
+    .pagination .page-item.active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 4px 8px rgba(13,110,253,0.3);
+        transform: translateY(-1px);
+    }
+    
+    .pagination .page-item.disabled .page-link {
+        color: #adb5bd;
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+    
+    .pagination .page-item.disabled .page-link:hover {
+        transform: none;
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+        color: #adb5bd;
+    }
+    
+    /* Arrow icons for prev/next */
+    .pagination .page-link[rel="prev"],
+    .pagination .page-link[rel="next"] {
+        font-weight: 600;
+        padding: 0.625rem 1.25rem;
+    }
+    
+    
     /* Responsive adjustments */
     @media (max-width: 768px) {
         .product-image,
         .product-image-placeholder {
             height: 200px;
+        }
+        
+        .pagination .page-link {
+            padding: 0.375rem 0.625rem;
+            font-size: 0.875rem;
         }
     }
 </style>

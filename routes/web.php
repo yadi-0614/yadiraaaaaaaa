@@ -14,10 +14,7 @@ use App\Http\Controllers\CompanyController;
 
 use App\Http\Controllers\UserController;
 
-Route::get("/", function () {
-    $products = \App\Models\Product::all();
-    return view("welcome-simple", compact('products'));
-});
+Route::get("/", [ProductController::class, "welcome"])->name("welcome");
 
 // Custom auth routes with better control
 Route::get("login", [LoginController::class, "showLoginForm"])->name("login");

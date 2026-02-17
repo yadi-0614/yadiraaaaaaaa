@@ -31,6 +31,17 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * Display paginated products for the welcome page
+     */
+    public function welcome()
+    {
+        // Paginate products: 20 per page (5 columns x 4 rows)
+        $products = Product::paginate(5);
+
+        return view("welcome-simple", compact('products'));
+    }
+
     public function create(Request $request)
     {
         return view("products.form");
@@ -45,19 +56,19 @@ class ProductController extends Controller
             Log::info("All files:", $request->allFiles());
             Log::info(
                 "Has file image: " .
-                    ($request->hasFile("image") ? "YES" : "NO"),
+                ($request->hasFile("image") ? "YES" : "NO"),
             );
             if ($request->hasFile("image")) {
                 $file = $request->file("image");
                 Log::info(
                     "File info: " .
-                        json_encode([
-                            "name" => $file->getClientOriginalName(),
-                            "size" => $file->getSize(),
-                            "mime" => $file->getMimeType(),
-                            "valid" => $file->isValid(),
-                            "error" => $file->getError(),
-                        ]),
+                    json_encode([
+                        "name" => $file->getClientOriginalName(),
+                        "size" => $file->getSize(),
+                        "mime" => $file->getMimeType(),
+                        "valid" => $file->isValid(),
+                        "error" => $file->getError(),
+                    ]),
                 );
             }
 
