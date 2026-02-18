@@ -34,12 +34,17 @@ class ProductController extends Controller
     /**
      * Display paginated products for the welcome page
      */
-    public function welcome()
+    public function welcome(Request $request)
     {
-        // Paginate products: 20 per page (5 columns x 4 rows)
-        $products = Product::paginate(5);
+        $search = $request->input('search', '');
 
-        return view("welcome-simple", compact('products'));
+        $products = Product::when($search, function ($query) use ($search) {
+            $query->where('name', 'like', $search . '%');
+        })
+            ->paginate(20)
+            ->withQueryString(); // keeps ?search=... in pagination links
+
+        return view("welcome-simple", compact('products', 'search'));
     }
 
     public function create(Request $request)
