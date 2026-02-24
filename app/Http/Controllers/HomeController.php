@@ -20,7 +20,7 @@ class HomeController extends Controller
         $products = Product::when($search, function ($query) use ($search) {
             $query->where('name', 'like', $search . '%');
         })
-            ->paginate(20)
+            ->paginate(5)
             ->withQueryString();
 
         return view("home", compact('products', 'search'));
