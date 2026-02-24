@@ -11,6 +11,8 @@ use App\Http\Controllers\Auth\ConfirmPasswordController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\ProfileController;
 
 use App\Http\Controllers\UserController;
 
@@ -52,6 +54,20 @@ Route::post("password/confirm", [ConfirmPasswordController::class, "confirm"]);
 
 Route::middleware(["auth", "security:auth"])->group(function () {
     Route::get("/home", [HomeController::class, "index"])->name("home");
+
+    // Rutas del carrito (sesión)
+    Route::get("cart", [CartController::class, "index"])->name("cart.index");
+    Route::post("cart/add", [CartController::class, "add"])->name("cart.add");
+    Route::get("cart/count", [CartController::class, "count"])->name("cart.count");
+    Route::get("cart/items", [CartController::class, "items"])->name("cart.items");
+    Route::delete("cart/clear", [CartController::class, "clear"])->name("cart.clear");
+    Route::delete("cart/{productId}", [CartController::class, "remove"])->name("cart.remove");
+    Route::patch("cart/{productId}", [CartController::class, "update"])->name("cart.update");
+    Route::post("cart/checkout", [CartController::class, "checkout"])->name("cart.checkout");
+
+    // Perfil del usuario
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
 
     // Rutas de productos
     Route::resource("products", ProductController::class)->except([

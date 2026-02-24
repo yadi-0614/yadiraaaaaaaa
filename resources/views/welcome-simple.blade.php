@@ -100,10 +100,30 @@
                                         <a href="{{ route('login') }}" class="product-card__btn product-card__btn--outline">
                                             Ver más
                                         </a>
+                                        <a href="{{ route('login') }}" class="product-card__cart-btn"
+                                            title="Iniciar sesión para añadir al carrito">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <circle cx="9" cy="21" r="1" />
+                                                <circle cx="20" cy="21" r="1" />
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                            </svg>
+                                        </a>
                                     @else
                                         <a href="{{ route('home') }}" class="product-card__btn product-card__btn--solid">
                                             Ver más
                                         </a>
+                                        <button type="button" class="product-card__cart-btn" title="Añadir al carrito"
+                                            onclick="addToCart({{ $product->id }}, this)">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <circle cx="9" cy="21" r="1" />
+                                                <circle cx="20" cy="21" r="1" />
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                            </svg>
+                                        </button>
                                     @endguest
                                 </div>
                             </div>
@@ -458,6 +478,52 @@
             color: #fff;
         }
 
+        /* ===== CART BUTTON ===== */
+        .product-card__footer {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .product-card__btn {
+            flex: 1;
+        }
+
+        .product-card__cart-btn {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #fff0f5;
+            border: 2px solid var(--pink-light);
+            color: var(--pink-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            padding: 0;
+        }
+
+        .product-card__cart-btn:hover {
+            background: var(--pink-main);
+            border-color: var(--pink-main);
+            color: #fff;
+            transform: scale(1.12);
+        }
+
+        .product-card__cart-btn.cart-added {
+            background: var(--pink-dark);
+            border-color: var(--pink-dark);
+            color: #fff;
+        }
+
+        .product-card__cart-btn:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
         /* ===== PAGINATION ===== */
         .pagination-wrapper {
             display: flex;
@@ -570,7 +636,7 @@
 @endpush
 
 @push('scripts')
-<script>
-    // Future enhancements
-</script>
+    <script>
+        // Future enhancements
+    </script>
 @endpush
