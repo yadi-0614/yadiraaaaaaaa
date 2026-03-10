@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $stripeEnabled = filled(config('services.stripe.secret'));
+        $paypalEnabled = filled(config('services.paypal.client_id')) && filled(config('services.paypal.client_secret'));
+        $defaultMethod = $stripeEnabled ? 'stripe' : ($paypalEnabled ? 'paypal' : 'bank_transfer');
+    @endphp
 
     {{-- ===== HERO ===== --}}
     <section class="cart-hero">
@@ -32,6 +37,18 @@
                     <polyline points="20 6 9 17 4 12" />
                 </svg>
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="cart-alert cart-alert--error">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                {{ session('error') }}
             </div>
         @endif
 
@@ -154,6 +171,70 @@
 
                     <form id="checkout-form" action="{{ route('cart.checkout') }}" method="POST">
                         @csrf
+                        <div class="payment-methods">
+                            <p class="payment-methods__title">Metodo de pago</p>
+
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="bank_transfer"
+                                    {{ old('payment_method', $defaultMethod) === 'bank_transfer' ? 'checked' : '' }}>
+                                <span>
+                                    Referencia bancaria unica
+                                    <small>Genera una referencia para transferencia</small>
+                                </span>
+                            </label>
+
+                            <label class="payment-option {{ !$stripeEnabled ? 'payment-option--disabled' : '' }}">
+                                <input type="radio" name="payment_method" value="stripe"
+                                    {{ old('payment_method', $defaultMethod) === 'stripe' ? 'checked' : '' }}
+                                    {{ !$stripeEnabled ? 'disabled' : '' }}>
+                                <span>
+                                    Stripe
+                                    <small>
+                                        {{ $stripeEnabled ? 'Pago unico con tarjeta en Stripe Checkout' : 'No disponible: falta configurar Stripe' }}
+                                    </small>
+                                </span>
+                            </label>
+
+                            <label class="payment-option {{ !$paypalEnabled ? 'payment-option--disabled' : '' }}">
+                                <input type="radio" name="payment_method" value="paypal"
+                                    {{ old('payment_method', $defaultMethod) === 'paypal' ? 'checked' : '' }}
+                                    {{ !$paypalEnabled ? 'disabled' : '' }}>
+                                <span>
+                                    PayPal
+                                    <small>
+                                        {{ $paypalEnabled ? 'Pago unico con tu cuenta PayPal' : 'No disponible: falta configurar PAYPAL_CLIENT_ID y PAYPAL_CLIENT_SECRET' }}
+                                    </small>
+                                </span>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="mock_card" id="radio-mock-card"
+                                    {{ old('payment_method', $defaultMethod) === 'mock_card' ? 'checked' : '' }}>
+                                <span>
+                                    Tarjeta de Crédito (Simulada)
+                                    <small>Prueba diferentes situaciones de rechazo para la Práctica 8</small>
+                                </span>
+                            </label>
+
+                            <div id="mock-scenarios-wrap" style="display: {{ old('payment_method') === 'mock_card' ? 'block' : 'none' }}; margin-left: 24px; margin-top: 10px;">
+                                <select name="mock_scenario" class="qty-input" style="width: 100%; height: 40px; border: 1.5px solid #FFD0E8; border-radius: 8px; padding: 0 10px;">
+                                    <option value="success">Pago Exitoso (Válida)</option>
+                                    <option value="expired">Tarjeta Vencida</option>
+                                    <option value="no_funds">Sin Fondos</option>
+                                    <option value="stolen">Reportada por Robo</option>
+                                    <option value="lost">Reportada por Pérdida</option>
+                                    <option value="incorrect_cvc">CVC Incorrecto</option>
+                                    <option value="procedure_error">Error de Procedimiento</option>
+                                    <option value="incorrect_number">Número Incorrecto</option>
+                                    <option value="velocity_limit">Excede Límite de Velocidad</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        @error('payment_method')
+                            <p class="payment-error">{{ $message }}</p>
+                        @enderror
+
                         <button type="submit" class="btn-checkout" id="btn-checkout">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -266,6 +347,11 @@
         background: #f0fff6;
         border: 1.5px solid #62d890;
         color: #1a6636;
+    }
+    .cart-alert--error {
+        background: #fff5f5;
+        border: 1.5px solid #f3a2a2;
+        color: #962626;
     }
 
     /* PAGE LAYOUT */
@@ -505,6 +591,50 @@
         margin: 14px 0;
     }
 
+    .payment-methods {
+        margin-top: 16px;
+        border: 1.5px solid #FFE4EF;
+        border-radius: 12px;
+        padding: 12px;
+        background: #fff9fc;
+    }
+    .payment-methods__title {
+        margin: 0 0 10px;
+        font-size: .86rem;
+        font-weight: 700;
+        color: #5b2338;
+    }
+    .payment-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: .82rem;
+        color: #2d2d2d;
+        margin-bottom: 8px;
+        cursor: pointer;
+    }
+    .payment-option:last-child { margin-bottom: 0; }
+    .payment-option--disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+    .payment-option input {
+        margin-top: 3px;
+        accent-color: var(--pink-main);
+    }
+    .payment-option small {
+        display: block;
+        color: #7b6a72;
+        font-size: .74rem;
+        line-height: 1.3;
+    }
+    .payment-error {
+        margin: 8px 2px 0;
+        color: #a73939;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+
     .btn-checkout {
         width: 100%;
         margin-top: 20px;
@@ -687,7 +817,21 @@
         .catch(() => {});
     });
 
+    /* ---- MOCK SCENARIOS TOGGLE ---- */
+    var radios = document.querySelectorAll('input[name="payment_method"]');
+    var mockWrap = document.getElementById('mock-scenarios-wrap');
+    radios.forEach(r => {
+        r.addEventListener('change', function() {
+            if (this.value === 'mock_card') {
+                mockWrap.style.display = 'block';
+            } else {
+                mockWrap.style.display = 'none';
+            }
+        });
+    });
+
     /* ---- CHECKOUT BUTTON ---- */
+
     var checkoutForm = document.getElementById('checkout-form');
     if (checkoutForm) {
         checkoutForm.addEventListener('submit', function () {

@@ -64,6 +64,10 @@ Route::middleware(["auth", "security:auth"])->group(function () {
     Route::delete("cart/{productId}", [CartController::class, "remove"])->name("cart.remove");
     Route::patch("cart/{productId}", [CartController::class, "update"])->name("cart.update");
     Route::post("cart/checkout", [CartController::class, "checkout"])->name("cart.checkout");
+    Route::get("cart/checkout/stripe/{payment}/success", [CartController::class, "stripeSuccess"])->name("cart.checkout.stripe.success");
+    Route::get("cart/checkout/stripe/{payment}/cancel", [CartController::class, "stripeCancel"])->name("cart.checkout.stripe.cancel");
+    Route::get("cart/checkout/paypal/{payment}/success", [CartController::class, "paypalSuccess"])->name("cart.checkout.paypal.success");
+    Route::get("cart/checkout/paypal/{payment}/cancel", [CartController::class, "paypalCancel"])->name("cart.checkout.paypal.cancel");
 
     // Perfil del usuario
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');

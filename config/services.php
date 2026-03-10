@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+    ],
+
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        'base_url' => env('PAYPAL_BASE_URL', 'https://api-m.sandbox.paypal.com'),
+    ],
+
+    'bank_transfer' => [
+        'bank_name' => env('BANK_TRANSFER_BANK_NAME', 'BBVA'),
+        'account_holder' => env('BANK_TRANSFER_ACCOUNT_HOLDER', 'Yadira Store SA de CV'),
+        'clabe' => env('BANK_TRANSFER_CLABE', '000000000000000000'),
+    ],
+
 ];
