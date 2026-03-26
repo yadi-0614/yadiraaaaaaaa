@@ -667,6 +667,19 @@
                                         </svg>
                                         Editar perfil
                                     </a>
+                                    <a class="dropdown-item" href="{{ route('profile.edit') }}#mis-compras">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                            stroke-linejoin="round" style="margin-right:6px;">
+                                            <path d="M6 2h12" />
+                                            <path d="M12 12V2" />
+                                            <path d="M4 7h16" />
+                                            <path d="M5 7l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13" />
+                                            <path d="M9 11v6" />
+                                            <path d="M15 11v6" />
+                                        </svg>
+                                        Mis compras
+                                    </a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{ route('logout') }}"
                                         onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

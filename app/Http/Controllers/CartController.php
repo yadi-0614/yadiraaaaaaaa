@@ -288,7 +288,7 @@ class CartController extends Controller
         ]);
         session()->forget('cart');
 
-        return redirect()->route('cart.index')
+        return redirect()->route('cart.receipt', $payment)
             ->with('success', 'Pago Stripe confirmado. Referencia: ' . $payment->reference);
     }
 
@@ -354,7 +354,7 @@ class CartController extends Controller
         ]);
         session()->forget('cart');
 
-        return redirect()->route('cart.index')
+        return redirect()->route('cart.receipt', $payment)
             ->with('success', 'Pago PayPal confirmado. Referencia: ' . $payment->reference);
     }
 
@@ -383,7 +383,7 @@ class CartController extends Controller
 
         session()->forget('cart');
 
-        return redirect()->route('cart.index')
+        return redirect()->route('cart.receipt', $payment)
             ->with('success', 'Pedido generado. Referencia bancaria unica: ' . $payment->reference . '. Usa esta referencia al transferir.');
     }
 
@@ -693,10 +693,21 @@ class CartController extends Controller
 
         if ($outcome['status'] === 'paid') {
             session()->forget('cart');
-            return redirect()->route('cart.index')->with('success', $outcome['message']);
+            return redirect()->route('cart.receipt', $payment)->with('success', $outcome['message']);
         }
 
         return redirect()->route('cart.index')->with('error', $outcome['error']);
+    }
+
+    /**
+     * Muestra el recibo de pago.
+     */
+    public function receipt(Request $request, Payment $payment)
+    {
+        // Asegurar que el usuario es dueño del pago
+        abort_if($payment->user_id !== $request->user()->id, 403);
+
+        return view('cart.receipt', compact('payment'));
     }
 }
 

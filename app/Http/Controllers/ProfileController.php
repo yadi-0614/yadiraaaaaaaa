@@ -15,7 +15,13 @@ class ProfileController extends Controller
      */
     public function edit()
     {
-        return view('profile.edit', ['user' => Auth::user()]);
+        $user = Auth::user()->load([
+            'payments' => fn ($query) => $query
+                ->whereNotIn('status', ['failed', 'cancelled'])
+                ->latest(),
+        ]);
+
+        return view('profile.edit', ['user' => $user]);
     }
 
     /**

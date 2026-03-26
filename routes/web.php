@@ -68,6 +68,7 @@ Route::middleware(["auth", "security:auth"])->group(function () {
     Route::get("cart/checkout/stripe/{payment}/cancel", [CartController::class, "stripeCancel"])->name("cart.checkout.stripe.cancel");
     Route::get("cart/checkout/paypal/{payment}/success", [CartController::class, "paypalSuccess"])->name("cart.checkout.paypal.success");
     Route::get("cart/checkout/paypal/{payment}/cancel", [CartController::class, "paypalCancel"])->name("cart.checkout.paypal.cancel");
+    Route::get("cart/order/{payment}/receipt", [CartController::class, "receipt"])->name("cart.receipt");
 
     // Perfil del usuario
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');

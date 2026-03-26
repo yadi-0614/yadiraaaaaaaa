@@ -194,6 +194,68 @@
             </form>
         </div>
 
+        <div id="mis-compras" style="margin-top:1.8rem;background:#fff;border-radius:20px;box-shadow:0 8px 32px rgba(139,30,63,0.12);
+                    border:1.5px solid #FFE4EF;overflow:hidden;">
+            <div style="padding:22px 24px;border-bottom:1.5px solid #FFE4EF;background:#FFF7FB;">
+                <h2 style="font-size:1.1rem;font-weight:800;color:#2d2d2d;margin:0;">Historial de compras</h2>
+                <p style="color:#888;font-size:0.88rem;margin:6px 0 0;">Consulta tus pedidos y pagos recientes.</p>
+            </div>
+
+            <div style="padding:20px 24px;">
+                @forelse($user->payments as $payment)
+                    <div style="border:1px solid #FFE4EF;border-radius:16px;padding:18px 18px 14px;background:#FFFDFE;
+                                margin-bottom:14px;">
+                        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+                            <div>
+                                <p style="margin:0;font-size:0.95rem;font-weight:800;color:#8B1E3F;">{{ $payment->reference }}</p>
+                                <p style="margin:4px 0 0;color:#666;font-size:0.82rem;">
+                                    {{ $payment->paid_at?->format('d/m/Y H:i') ?? $payment->created_at->format('d/m/Y H:i') }}
+                                </p>
+                                <p style="margin:6px 0 0;color:#888;font-size:0.8rem;">
+                                    Metodo: {{ ucfirst(str_replace('_', ' ', $payment->provider)) }}
+                                </p>
+                            </div>
+                            <div style="text-align:right;">
+                                <span style="display:inline-block;padding:6px 12px;border-radius:999px;font-size:0.76rem;font-weight:700;
+                                    background:{{ $payment->status === 'paid' ? '#E8FFF1' : '#FFF5DB' }};
+                                    color:{{ $payment->status === 'paid' ? '#157347' : '#9A6700' }};">
+                                    {{ $payment->status === 'paid' ? 'Pagado' : 'Pendiente' }}
+                                </span>
+                                <p style="margin:8px 0 0;font-size:1rem;font-weight:800;color:#2d2d2d;">
+                                    ${{ number_format($payment->amount_cents / 100, 2) }} {{ $payment->currency }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:14px;">
+                            <p style="margin:0 0 8px;font-size:0.8rem;font-weight:700;color:#8B1E3F;text-transform:uppercase;letter-spacing:.04em;">
+                                Productos
+                            </p>
+                            @foreach($payment->cart_snapshot as $item)
+                                <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #FCE3EE;">
+                                    <span style="color:#444;font-size:0.9rem;">{{ $item['name'] }} x{{ $item['qty'] }}</span>
+                                    <span style="color:#2d2d2d;font-size:0.88rem;font-weight:700;">
+                                        ${{ number_format($item['line_total_cents'] / 100, 2) }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div style="margin-top:14px;text-align:right;">
+                            <a href="{{ route('cart.receipt', $payment) }}" style="color:#D81B60;font-size:0.86rem;text-decoration:none;font-weight:700;">
+                                Ver recibo
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <div style="border:1px dashed #FFB8D4;border-radius:16px;padding:22px;text-align:center;background:#FFF9FB;">
+                        <p style="margin:0;font-size:0.92rem;font-weight:700;color:#8B1E3F;">Aun no tienes compras registradas.</p>
+                        <p style="margin:6px 0 0;font-size:0.84rem;color:#888;">Cuando completes una compra, aparecera aqui.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
         {{-- Enlace volver --}}
         <div style="text-align:center;margin-top:1.4rem;">
             <a href="{{ route('home') }}" style="color:#D81B60;font-size:0.88rem;text-decoration:none;font-weight:600;
