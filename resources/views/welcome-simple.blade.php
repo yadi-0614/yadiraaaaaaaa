@@ -9,9 +9,6 @@
             @guest
                 <h1 class="hero-title">¡Bienvenido a nuestra tienda!</h1>
                 <p class="hero-subtitle">Descubre nuestra colección de productos exclusivos.</p>
-                <a href="{{ route('login') }}" class="hero-btn">
-                    Iniciar sesión &rarr;
-                </a>
             @else
                 <h1 class="hero-title">¡Hola, {{ Auth::user()->name }}!</h1>
                 <p class="hero-subtitle">Explora nuestra colección o ve al menú principal.</p>
